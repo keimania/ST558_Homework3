@@ -1,0 +1,105 @@
+---
+title: "ST558 Homework3"
+format: html
+editor: visual
+---
+
+## ST558, Jamin Goo (NCSU id : jgoo)
+
+## Homework3
+
+```{r}
+load("hw2_list.rda")
+```
+
+```{r}
+bp_list
+```
+
+### Task 1: Control Flow Practice
+
+1.  First, create a new column in each data frame from above called status.
+
+```{r}
+bp_list$treatment$status <- character(20)
+bp_list$placebo$status <- character(10)
+```
+
+2.  For the non-placebo data frame (within the list), create a for loop and use if/then/else logic to create the status column’s values.
+
+```{r}
+for (i in seq_along(bp_list$treatment$patient)) {
+  post_bp <- bp_list$treatment$post_bp[i]
+  if (post_bp <= 120) {
+    bp_list$treatment$status[i] <- "optimal"
+  } else if (post_bp > 120 && post_bp <= 130) {
+    bp_list$treatment$status[i] <- "borderline"
+  } else {
+    bp_list$treatment$status[i] <- "high"
+  }
+}
+bp_list$treatment
+```
+
+3.  Repeat for the placebo data frame (within the list).
+
+```{r}
+# loop following patient element
+for (i in seq_along(bp_list$placebo$patient)) {
+  post_bp <- bp_list$placebo$post_bp[i]
+  if (post_bp <= 120) {
+    bp_list$placebo$status[i] <- "optimal"
+  } else if (post_bp > 120 && post_bp <= 130) {
+    bp_list$placebo$status[i] <- "borderline"
+  } else {
+    bp_list$placebo$status[i] <- "high"
+  }
+}
+bp_list$placebo
+```
+
+### Task 2: Function Writing
+
+Write a function
+
+```{r}
+# takes in a list with two data frames in it.
+cal_statistic <- function(df_list, stat = "mean") {
+  
+  # Finds the statistic of interest.
+  my_fun <- get(stat)
+  
+  results <- numeric(6)
+  
+  results[1] <- my_fun(df_list[[1]]$pre_bp)
+  results[2] <- my_fun(df_list[[1]]$post_bp)
+  results[3] <- my_fun(df_list[[1]]$diff_bp)
+  results[4] <- my_fun(df_list[[2]]$pre_bp)
+  results[5] <- my_fun(df_list[[2]]$post_bp)
+  results[6] <- my_fun(df_list[[2]]$diff_bp)
+  
+  # These six values should then be returned as a named list with meaningful names.
+  result_names <- c(
+    paste(names(df_list)[1], "pre_bp", stat, sep = "_"),
+    paste(names(df_list)[1], "post_bp", stat, sep = "_"),
+    paste(names(df_list)[1], "diff_bp", stat, sep = "_"),
+    paste(names(df_list)[2], "pre_bp", stat, sep = "_"),
+    paste(names(df_list)[2], "post_bp", stat, sep = "_"),
+    paste(names(df_list)[2], "diff_bp", stat, sep = "_")
+  )
+  
+  names(results) <- result_names
+  
+  return(results)
+}
+```
+
+Apply your function to you list of data frames from previous.
+
+```{r}
+cal_statistic(bp_list)
+cal_statistic(bp_list, stat = "var")
+cal_statistic(bp_list, stat = "sd")
+cal_statistic(bp_list, stat = "min")
+cal_statistic(bp_list, stat = "max")
+```
